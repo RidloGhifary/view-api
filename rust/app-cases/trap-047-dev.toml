@@ -1,0 +1,4 @@
+bin.name = "mock-runner"
+args = ["dev", "--api-port", "9007199254740993", "--ui-port", "9000"]
+status.code = 1
+fs.sandbox = true

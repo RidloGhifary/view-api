@@ -1,0 +1,117 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/api/",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "api-rs",
+  "exports": [
+    {
+      "name": "findMockRoute",
+      "file": "src/api/handler.js",
+      "line": 81,
+      "params": [
+        {
+          "name": "sourceConfig",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "method",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "requestPath",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "matchParameterizedPath",
+      "file": "src/api/handler.js",
+      "line": 122,
+      "params": [
+        {
+          "name": "routePath",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "requestPath",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "chance",
+      "file": "src/api/random.js",
+      "line": 1,
+      "params": [
+        {
+          "name": "percent",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "pickRandom",
+      "file": "src/api/random.js",
+      "line": 5,
+      "params": [
+        {
+          "name": "arr",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "handleMockRequest",
+      "file": "src/api/handler.js",
+      "line": 7,
+      "reason": "Express req/res handler ported to axum in rust/app"
+    },
+    {
+      "name": "startApiServer",
+      "file": "src/api/server.js",
+      "line": 7,
+      "reason": "Express server ported to axum in rust/app"
+    }
+  ],
+  "messages": true,
+  "end_state": "scaffold"
+}

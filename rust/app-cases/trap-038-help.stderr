@@ -1,0 +1,11 @@
+Usage: view-api [options] [command]
+
+Run mock APIs locally from a JSON configuration file
+
+Options:
+  -V, --version               output the version number
+  -h, --help                  display help for command
+
+Commands:
+  dev [options] [configPath]  Start mock API with live editor UI
+  help [command]              display help for command

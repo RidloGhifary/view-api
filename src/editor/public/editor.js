@@ -1,6 +1,9 @@
+import { HighlightStyle, syntaxHighlighting } from "https://esm.sh/@codemirror/language";
 import { json } from "https://esm.sh/@codemirror/lang-json";
-import { oneDark } from "https://esm.sh/@codemirror/theme-one-dark";
+import { Compartment } from "https://esm.sh/@codemirror/state";
+import { tags } from "https://esm.sh/@lezer/highlight";
 import { EditorView, basicSetup } from "https://esm.sh/codemirror";
+import { initThemeToggle, resolveTheme } from "./theme.js";
 
 const HTTP_METHODS = ["get", "post", "put", "patch", "delete"];
 const INTERNAL_BEHAVIOR_TEMPLATE = "__behaviorTemplate";
@@ -34,6 +37,7 @@ const DEFAULT_ERROR = () => ({
 const refs = {
   endpointList: document.getElementById("endpoint-list"),
   addEndpointButton: document.getElementById("add-endpoint"),
+  themeToggle: document.getElementById("theme-toggle"),
   endpointName: document.getElementById("endpoint-name"),
   endpointMethodBadge: document.getElementById("endpoint-method-badge"),
   endpointRouteText: document.getElementById("endpoint-route-text"),
@@ -43,6 +47,7 @@ const refs = {
   tabs: document.getElementById("tabs"),
   prettifyButton: document.getElementById("prettify-button"),
   editorContainer: document.getElementById("editor-container"),
+  responseTitle: document.querySelector(".response-title"),
   editorTitle: document.getElementById("editor-title"),
   editorSubtitle: document.getElementById("editor-subtitle"),
   emptyState: document.getElementById("empty-state"),
@@ -60,28 +65,118 @@ const refs = {
   endpointModalSave: document.getElementById("endpoint-modal-save"),
 };
 
-const customTheme = EditorView.theme({
-  "&": {
-    height: "100%",
-    fontSize: "14px",
-    backgroundColor: "transparent",
-    color: "var(--text)",
+const themeCompartment = new Compartment();
+
+const lightHighlightStyle = HighlightStyle.define([
+  { tag: tags.propertyName, color: "#1d4ed8", fontWeight: "700" },
+  { tag: tags.string, color: "#047857" },
+  { tag: tags.number, color: "#b45309" },
+  { tag: tags.bool, color: "#6d28d9", fontWeight: "700" },
+  { tag: tags.null, color: "#be123c", fontWeight: "700" },
+  { tag: [tags.brace, tags.squareBracket, tags.punctuation], color: "#334155" },
+]);
+
+const lightEditorTheme = EditorView.theme(
+  {
+    "&": {
+      height: "100%",
+      fontSize: "14px",
+      backgroundColor: "#ffffff",
+      color: "#0a0a0a",
+    },
+    ".cm-scroller": {
+      fontFamily: '"JetBrains Mono", "Fira Code", ui-monospace, monospace',
+    },
+    ".cm-content": {
+      padding: "16px",
+      caretColor: "#000000",
+    },
+    ".cm-cursor, .cm-dropCursor": {
+      borderLeftColor: "#000000",
+      borderLeftWidth: "2px",
+    },
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection": {
+      backgroundColor: "rgba(255, 222, 89, 0.55)",
+    },
+    ".cm-gutters": {
+      backgroundColor: "#f4f1ea",
+      color: "#404040",
+      borderRight: "2px solid #000000",
+      fontWeight: "700",
+    },
+    ".cm-activeLine": {
+      backgroundColor: "rgba(255, 222, 89, 0.22)",
+    },
+    ".cm-activeLineGutter": {
+      backgroundColor: "#ffde59",
+      color: "#0a0a0a",
+      fontWeight: "800",
+    },
   },
-  ".cm-scroller": {
-    fontFamily: '"JetBrains Mono", "Fira Code", monospace',
+  { dark: false },
+);
+
+const darkHighlightStyle = HighlightStyle.define([
+  { tag: tags.propertyName, color: "#ffecb9", fontWeight: "700" },
+  { tag: tags.string, color: "#4edea3" },
+  { tag: tags.number, color: "#facc15", fontWeight: "600" },
+  { tag: tags.bool, color: "#bed1ff", fontWeight: "700" },
+  { tag: tags.null, color: "#ff5e5b", fontWeight: "700" },
+  { tag: [tags.brace, tags.squareBracket, tags.punctuation], color: "#d1c6ab" },
+]);
+
+const darkEditorTheme = EditorView.theme(
+  {
+    "&": {
+      height: "100%",
+      fontSize: "14px",
+      backgroundColor: "#0e0e10",
+      color: "#fbf9f3",
+    },
+    ".cm-scroller": {
+      fontFamily: '"JetBrains Mono", "Fira Code", ui-monospace, monospace',
+    },
+    ".cm-content": {
+      padding: "16px",
+      caretColor: "#facc15",
+    },
+    ".cm-cursor, .cm-dropCursor": {
+      borderLeftColor: "#facc15",
+      borderLeftWidth: "2px",
+    },
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection": {
+      backgroundColor: "rgba(59, 130, 246, 0.35)",
+    },
+    ".cm-gutters": {
+      backgroundColor: "#1b1b1d",
+      color: "#9a9078",
+      borderRight: "2px solid #000000",
+      fontWeight: "600",
+    },
+    ".cm-activeLine": {
+      backgroundColor: "rgba(250, 204, 21, 0.08)",
+    },
+    ".cm-activeLineGutter": {
+      backgroundColor: "#facc15",
+      color: "#000000",
+      fontWeight: "800",
+    },
   },
-  ".cm-content": {
-    padding: "18px",
-  },
-  ".cm-gutters": {
-    backgroundColor: "transparent",
-    color: "var(--muted)",
-    borderRight: "1px solid var(--border-soft)",
-  },
-  ".cm-activeLine, .cm-activeLineGutter": {
-    backgroundColor: "var(--accent-soft)",
-  },
-});
+  { dark: true },
+);
+
+function getEditorThemeExtension(theme) {
+  return theme === "dark"
+    ? [syntaxHighlighting(darkHighlightStyle), darkEditorTheme]
+    : [syntaxHighlighting(lightHighlightStyle), lightEditorTheme];
+}
+
+function applyEditorTheme(theme) {
+  if (!jsonEditor) return;
+  jsonEditor.dispatch({
+    effects: themeCompartment.reconfigure(getEditorThemeExtension(theme)),
+  });
+}
 
 let config = {};
 let endpoints = [];
@@ -97,6 +192,11 @@ let syncTimer = null;
 let editorTimer = null;
 let statusTimer = null;
 let saveQueue = Promise.resolve();
+let isInitialSidebarRender = true;
+let newlyCreatedEndpointIndex = null;
+let newlyAddedErrorIndex = null;
+let prettifyPulseTimer = null;
+let titleNudgeTimer = null;
 
 init().catch((error) => {
   console.error("Failed to load editor:", error);
@@ -104,6 +204,8 @@ init().catch((error) => {
 });
 
 async function init() {
+  initThemeToggle(refs.themeToggle, applyEditorTheme);
+
   const response = await fetch("/__config");
   config = await response.json();
   endpoints = parseConfig(config);
@@ -270,6 +372,8 @@ function renderSidebar() {
   refs.endpointList.innerHTML = "";
 
   if (endpoints.length === 0) {
+    isInitialSidebarRender = false;
+    newlyCreatedEndpointIndex = null;
     const empty = document.createElement("div");
     empty.className = "sidebar-empty";
 
@@ -284,17 +388,30 @@ function renderSidebar() {
     return;
   }
 
+  const animateStagger = isInitialSidebarRender;
+  const animateNewIndex = newlyCreatedEndpointIndex;
+  isInitialSidebarRender = false;
+  newlyCreatedEndpointIndex = null;
+
   endpoints.forEach((endpoint, index) => {
     const item = document.createElement("div");
     item.className = "endpoint-item";
     if (index === activeIndex) item.classList.add("active");
+    if (animateStagger) {
+      item.classList.add("is-stagger-enter");
+      item.style.setProperty("--stagger-delay", `${Math.min(index * 35, 250)}ms`);
+    } else if (animateNewIndex === index) {
+      item.classList.add("is-new-card");
+    }
     item.addEventListener("click", () => {
       openMenuIndex = null;
+      const changed = activeIndex !== index;
       activeIndex = index;
       if (activeTab === "error") {
         activeErrorIndex = clampErrorIndex(getActiveEndpoint());
       }
       renderSidebar();
+      if (changed) nudgeResponseTitle();
       renderMain();
     });
 
@@ -326,6 +443,8 @@ function renderSidebar() {
     menuButton.className = "menu-trigger";
     if (openMenuIndex === index) menuButton.classList.add("is-open");
     menuButton.setAttribute("aria-label", "Open endpoint actions");
+    menuButton.setAttribute("aria-haspopup", "menu");
+    menuButton.setAttribute("aria-expanded", String(openMenuIndex === index));
     menuButton.textContent = "⋮";
     menuButton.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -367,12 +486,14 @@ function closeEndpointMenu(options = {}) {
 function createEndpointMenu(endpointIndex) {
   const menu = document.createElement("div");
   menu.className = "endpoint-menu";
+  menu.setAttribute("role", "menu");
   menu.addEventListener("click", (event) => {
     event.stopPropagation();
   });
 
   const editButton = document.createElement("button");
   editButton.type = "button";
+  editButton.setAttribute("role", "menuitem");
   editButton.textContent = "Edit endpoint";
   editButton.addEventListener("click", (event) => {
     event.stopPropagation();
@@ -382,6 +503,7 @@ function createEndpointMenu(endpointIndex) {
   const deleteButton = document.createElement("button");
   deleteButton.type = "button";
   deleteButton.className = "delete-item";
+  deleteButton.setAttribute("role", "menuitem");
   deleteButton.textContent = "Delete endpoint";
   deleteButton.addEventListener("click", (event) => {
     event.stopPropagation();
@@ -468,6 +590,8 @@ async function saveEndpointEdit() {
 
   if (!nextName) {
     refs.endpointEditNameError.hidden = false;
+    triggerShake(refs.endpointEditName);
+    triggerShake(refs.endpointEditNameError);
     hasError = true;
   } else {
     refs.endpointEditNameError.hidden = true;
@@ -475,6 +599,8 @@ async function saveEndpointEdit() {
 
   if (!rawPath || !rawPath.startsWith("/")) {
     refs.endpointEditPathError.hidden = false;
+    triggerShake(refs.endpointEditPath);
+    triggerShake(refs.endpointEditPathError);
     hasError = true;
   } else {
     refs.endpointEditPathError.hidden = true;
@@ -490,6 +616,7 @@ async function saveEndpointEdit() {
       path: nextPath,
     });
     activeIndex = endpoints.length - 1;
+    newlyCreatedEndpointIndex = activeIndex;
     activeTab = "success";
     activeErrorIndex = 0;
   } else {
@@ -581,6 +708,8 @@ function renderResponseEditor(endpoint) {
 
 function renderTabs(endpoint) {
   refs.tabs.innerHTML = "";
+  const animateNewErrorIndex = newlyAddedErrorIndex;
+  newlyAddedErrorIndex = null;
 
   const successTab = createButton("Success", "tab");
   successTab.classList.toggle("active", activeTab === "success");
@@ -588,6 +717,7 @@ function renderTabs(endpoint) {
     if (activeTab === "success") return;
     activeTab = "success";
     renderTabs(endpoint);
+    nudgeResponseTitle();
     createOrRefreshEditor(getActiveResponseContent(endpoint));
   });
   refs.tabs.appendChild(successTab);
@@ -599,10 +729,14 @@ function renderTabs(endpoint) {
     if (activeTab === "error" && activeErrorIndex === index) {
       tab.classList.add("active");
     }
+    if (animateNewErrorIndex === index) {
+      tab.classList.add("is-new-tab");
+    }
     tab.addEventListener("click", () => {
       activeTab = "error";
       activeErrorIndex = index;
       renderTabs(endpoint);
+      nudgeResponseTitle();
       createOrRefreshEditor(getActiveResponseContent(endpoint));
     });
 
@@ -645,8 +779,7 @@ function createOrRefreshEditor(content) {
     extensions: [
       basicSetup,
       json(),
-      oneDark,
-      customTheme,
+      themeCompartment.of(getEditorThemeExtension(resolveTheme())),
       EditorView.updateListener.of((update) => {
         if (!update.docChanged || ignoreEditorChanges) return;
         debounceEditorSave();
@@ -698,6 +831,7 @@ async function prettifyActiveEditor() {
     ignoreEditorChanges = false;
 
     applyActiveEditorValue(endpoint, parsed);
+    pulsePrettifyButton();
     await syncConfig("Prettified");
   } catch (error) {
     console.error("Invalid JSON:", error);
@@ -722,8 +856,10 @@ function addError() {
   endpoint.errors.push(DEFAULT_ERROR());
   activeTab = "error";
   activeErrorIndex = endpoint.errors.length - 1;
+  newlyAddedErrorIndex = activeErrorIndex;
   renderEndpointOverview(endpoint);
   renderTabs(endpoint);
+  nudgeResponseTitle();
   createOrRefreshEditor(getActiveResponseContent(endpoint));
   scheduleSync("Saved");
 }
@@ -814,12 +950,45 @@ async function syncConfig(successMessage = "Saved") {
 
 function showStatus(message, isError) {
   clearTimeout(statusTimer);
-  refs.status.textContent = message;
-  refs.status.className = `status-toast ${isError ? "error" : "ok"} visible`;
+  const symbol = isError ? "✗" : "✓";
+  const text = message.endsWith(symbol) ? message : `${message} ${symbol}`;
+  refs.status.textContent = text;
+  refs.status.className = `status-toast ${isError ? "error" : "ok"}`;
+  void refs.status.offsetWidth;
+  refs.status.classList.add("visible");
 
   statusTimer = setTimeout(() => {
     refs.status.classList.remove("visible");
   }, 2200);
+}
+
+function triggerShake(element) {
+  if (!element) return;
+  element.classList.remove("is-shaking");
+  void element.offsetWidth;
+  element.classList.add("is-shaking");
+}
+
+function pulsePrettifyButton() {
+  if (!refs.prettifyButton) return;
+  refs.prettifyButton.classList.remove("is-pulsing");
+  void refs.prettifyButton.offsetWidth;
+  refs.prettifyButton.classList.add("is-pulsing");
+  clearTimeout(prettifyPulseTimer);
+  prettifyPulseTimer = setTimeout(() => {
+    refs.prettifyButton.classList.remove("is-pulsing");
+  }, 260);
+}
+
+function nudgeResponseTitle() {
+  if (!refs.responseTitle) return;
+  refs.responseTitle.classList.remove("is-tab-switching");
+  void refs.responseTitle.offsetWidth;
+  refs.responseTitle.classList.add("is-tab-switching");
+  clearTimeout(titleNudgeTimer);
+  titleNudgeTimer = setTimeout(() => {
+    refs.responseTitle.classList.remove("is-tab-switching");
+  }, 150);
 }
 
 function destroyEditor() {

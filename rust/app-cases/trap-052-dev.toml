@@ -1,0 +1,5 @@
+bin.name = "mock-runner"
+args = ["dev", "src/mocks/mock.json", "--api-port", "4000", "--ui-port", "9007199254740993"]
+status.code = 1
+fs.sandbox = true
+fs.base = "trap-052-dev.in"

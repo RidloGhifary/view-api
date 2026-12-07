@@ -1,0 +1,17 @@
+file:///Users/rdlghifary/Documents/projects/view-api/src/shared/config.js:13
+    throw new Error(`Mock config file not found: ${path}`);
+          ^
+
+Error: Mock config file not found: nonexistent.json
+    at loadConfig (file:///Users/rdlghifary/Documents/projects/view-api/src/shared/config.js:13:11)
+    at Command.<anonymous> (file:///Users/rdlghifary/Documents/projects/view-api/bin/mock-runner.js:32:5)
+    at Command.listener [as _actionHandler] (/Users/rdlghifary/Documents/projects/view-api/node_modules/.pnpm/commander@14.0.2/node_modules/commander/lib/command.js:568:17)
+    at /Users/rdlghifary/Documents/projects/view-api/node_modules/.pnpm/commander@14.0.2/node_modules/commander/lib/command.js:1604:14
+    at Command._chainOrCall (/Users/rdlghifary/Documents/projects/view-api/node_modules/.pnpm/commander@14.0.2/node_modules/commander/lib/command.js:1488:12)
+    at Command._parseCommand (/Users/rdlghifary/Documents/projects/view-api/node_modules/.pnpm/commander@14.0.2/node_modules/commander/lib/command.js:1603:27)
+    at /Users/rdlghifary/Documents/projects/view-api/node_modules/.pnpm/commander@14.0.2/node_modules/commander/lib/command.js:1367:27
+    at Command._chainOrCall (/Users/rdlghifary/Documents/projects/view-api/node_modules/.pnpm/commander@14.0.2/node_modules/commander/lib/command.js:1488:12)
+    at Command._dispatchSubcommand (/Users/rdlghifary/Documents/projects/view-api/node_modules/.pnpm/commander@14.0.2/node_modules/commander/lib/command.js:1363:25)
+    at Command._parseCommand (/Users/rdlghifary/Documents/projects/view-api/node_modules/.pnpm/commander@14.0.2/node_modules/commander/lib/command.js:1559:19)
+
+Node.js v24.12.0

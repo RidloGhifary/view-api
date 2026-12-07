@@ -115,7 +115,7 @@
             <span
               class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
           </span>
-          V3.0 IS NOW LIVE
+          V3.2 · NOW RUNS IN RUST
         </div>
 
         <h1
@@ -123,19 +123,48 @@
           Edit JSON. Get an API.
           <span class="text-primary italic">Instantly.</span>
         </h1>
-        <p class="text-lg md:text-xl text-slate-400 max-w-2xl mb-12">
-          A local mock server with a live editor—no backend, no redeploy, no
-          save button. Build frontends without the wait.
+        <p class="text-lg md:text-xl text-slate-400 max-w-2xl mb-8">
+          A local mock server with a live editor—now powered by a fast Rust
+          runtime with zero config and instant reloads.
         </p>
-        <div class="flex flex-col sm:flex-row gap-4 w-full justify-center">
+
+        <div
+          class="inline-flex items-center gap-1 p-1 rounded-xl bg-white/5 border border-white/10 mb-4"
+          role="tablist"
+          aria-label="Quick start runtime">
+          <button
+            id="tab-npx"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            onclick="selectHeroRuntime('npx')"
+            class="px-4 py-1.5 rounded-lg text-xs font-bold bg-primary text-background-dark transition-all">
+            npx (Node)
+          </button>
+          <button
+            id="tab-rust"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            onclick="selectHeroRuntime('rust')"
+            class="px-4 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all">
+            Rust (Cargo)
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 w-full justify-center items-center">
           <div
-            class="flex items-center gap-3 bg-slate-900 border border-white/10 p-1 pl-4 rounded-xl group hover:border-primary/50 transition-all">
-            <code class="font-mono text-primary text-sm md:text-base"
+            class="flex items-center gap-3 max-w-full bg-slate-900 border border-white/10 p-1 pl-4 rounded-xl group hover:border-primary/50 transition-all">
+            <code
+              id="hero-command"
+              class="font-mono text-primary text-xs sm:text-sm md:text-base overflow-x-auto whitespace-nowrap"
               >npx view-api dev</code
             >
             <button
-              onclick="copyToClipboard('npx view-api dev', 'copy-icon')"
-              class="bg-primary text-background-dark p-2 md:p-3 rounded-lg flex items-center justify-center hover:scale-95 transition-transform">
+              type="button"
+              aria-label="Copy command"
+              onclick="copyHeroCommand()"
+              class="bg-primary text-background-dark p-2 md:p-3 rounded-lg flex items-center justify-center shrink-0 hover:scale-95 transition-transform">
               <span id="copy-icon" class="material-symbols-outlined"
                 >content_copy</span
               >
@@ -144,7 +173,7 @@
           <a
             href="https://www.npmjs.com/package/view-api?activeTab=readme"
             target="_blank"
-            class="flex items-center justify-center gap-2 px-8 py-4 bg-white/5 border border-white/10 hover:bg-white/10 rounded-xl font-bold transition-all">
+            class="flex items-center justify-center gap-2 px-8 py-4 bg-white/5 border border-white/10 hover:bg-white/10 rounded-xl font-bold shrink-0 transition-all">
             Get Started
             <span class="material-symbols-outlined">arrow_forward</span>
           </a>
@@ -522,7 +551,18 @@
       <!-- Features Grid -->
       <section class="py-20" id="features">
         <h2 class="text-3xl font-bold mb-12 text-center">Built for Speed</h2>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div
+            class="p-6 border border-white/10 rounded-2xl hover:border-primary/40 transition-colors group">
+            <span class="material-symbols-outlined text-primary mb-4 block"
+              >memory</span
+            >
+            <h4 class="font-bold text-lg mb-2">Rust Engine</h4>
+            <p class="text-slate-400 text-sm">
+              Native Rust runtime with fast startup, low memory overhead, and
+              full compatibility with the Node.js workflow.
+            </p>
+          </div>
           <div
             class="p-6 border border-white/10 rounded-2xl hover:border-primary/40 transition-colors group">
             <span class="material-symbols-outlined text-primary mb-4 block"
@@ -541,8 +581,8 @@
             >
             <h4 class="font-bold text-lg mb-2">Auto-save</h4>
             <p class="text-slate-400 text-sm">
-              Changes are persisted to your local `db.json` automatically. Never
-              lose a mock again.
+              Changes sync automatically to your running mock server as you
+              edit.
             </p>
           </div>
           <div
@@ -554,6 +594,17 @@
             <p class="text-slate-400 text-sm">
               Simulate 404, 500, or network delays to test your frontend's
               resilience.
+            </p>
+          </div>
+          <div
+            class="p-6 border border-white/10 rounded-2xl hover:border-primary/40 transition-colors">
+            <span class="material-symbols-outlined text-primary mb-4 block"
+              >receipt_long</span
+            >
+            <h4 class="font-bold text-lg mb-2">Request Log</h4>
+            <p class="text-slate-400 text-sm">
+              Inspect captured headers, query params, bodies, and replay
+              requests directly from the built-in log viewer.
             </p>
           </div>
           <div
@@ -619,6 +670,14 @@
                   >
                 </td>
               </tr>
+              <tr>
+                <td class="p-6 font-medium">Native Rust Runtime</td>
+                <td class="p-6">
+                  <span class="material-symbols-outlined text-primary"
+                    >check_circle</span
+                  >
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -630,13 +689,13 @@
           class="bg-primary/10 border border-primary/20 rounded-[2rem] p-12 flex flex-col items-center text-center">
           <h2 class="text-4xl font-bold mb-6">Start mocking in seconds</h2>
           <p class="text-slate-400 mb-10 text-lg max-w-xl">
-            Install the CLI globally and get your first API running before your
-            coffee is ready.
+            Run via npm or build the native Rust binary from source and get your
+            first mock API running in seconds.
           </p>
-          <div class="flex flex-col sm:flex-row gap-4 w-full justify-center">
+          <div class="flex flex-col sm:flex-row gap-4 w-full justify-center items-center flex-wrap">
             <div
-              class="flex items-center gap-4 bg-background-dark/80 backdrop-blur border border-white/10 px-6 py-4 rounded-2xl group transition-all">
-              <code class="font-mono text-primary text-lg"
+              class="flex items-center gap-4 max-w-full bg-background-dark/80 backdrop-blur border border-white/10 px-6 py-4 rounded-2xl group transition-all">
+              <code class="font-mono text-primary text-sm md:text-lg overflow-x-auto whitespace-nowrap"
                 >npm install -g view-api</code
               >
               <span
@@ -644,22 +703,70 @@
                 onclick="
                   copyToClipboard('npm install -g view-api', 'copy-icon-2')
                 "
-                class="material-symbols-outlined text-slate-500 cursor-pointer hover:text-white transition-colors"
+                class="material-symbols-outlined text-slate-500 cursor-pointer shrink-0 hover:text-white transition-colors"
                 >content_copy</span
               >
-
-              <script>
-                function copyToClipboard(text, elementId) {
-                  navigator.clipboard.writeText(text);
-                  const copyIcon = document.getElementById(elementId);
-                  copyIcon.textContent = "done";
-                  setTimeout(() => {
-                    copyIcon.textContent = "content_copy";
-                  }, 3000);
-                }
-              </script>
+            </div>
+            <div
+              class="flex items-center gap-4 max-w-full bg-background-dark/80 backdrop-blur border border-white/10 px-6 py-4 rounded-2xl group transition-all">
+              <code class="font-mono text-primary text-xs sm:text-sm md:text-base overflow-x-auto whitespace-nowrap"
+                >cargo run --manifest-path rust/app/Cargo.toml -- dev</code
+              >
+              <span
+                id="copy-icon-3"
+                onclick="
+                  copyToClipboard(
+                    'cargo run --manifest-path rust/app/Cargo.toml -- dev',
+                    'copy-icon-3',
+                  )
+                "
+                class="material-symbols-outlined text-slate-500 cursor-pointer shrink-0 hover:text-white transition-colors"
+                >content_copy</span
+              >
             </div>
           </div>
+
+          <script>
+            const HERO_COMMANDS = {
+              npx: "npx view-api dev",
+              rust: "cargo run --manifest-path rust/app/Cargo.toml -- dev",
+            };
+            let currentHeroRuntime = "npx";
+
+            function selectHeroRuntime(runtime) {
+              if (!HERO_COMMANDS[runtime]) return;
+              currentHeroRuntime = runtime;
+              const codeEl = document.getElementById("hero-command");
+              if (codeEl) codeEl.textContent = HERO_COMMANDS[runtime];
+
+              const npxBtn = document.getElementById("tab-npx");
+              const rustBtn = document.getElementById("tab-rust");
+              const activeCls =
+                "px-4 py-1.5 rounded-lg text-xs font-bold bg-primary text-background-dark transition-all";
+              const inactiveCls =
+                "px-4 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all";
+
+              if (npxBtn && rustBtn) {
+                npxBtn.className = runtime === "npx" ? activeCls : inactiveCls;
+                rustBtn.className = runtime === "rust" ? activeCls : inactiveCls;
+                npxBtn.setAttribute("aria-selected", String(runtime === "npx"));
+                rustBtn.setAttribute("aria-selected", String(runtime === "rust"));
+              }
+            }
+
+            function copyHeroCommand() {
+              copyToClipboard(HERO_COMMANDS[currentHeroRuntime], "copy-icon");
+            }
+
+            function copyToClipboard(text, elementId) {
+              navigator.clipboard.writeText(text);
+              const copyIcon = document.getElementById(elementId);
+              copyIcon.textContent = "done";
+              setTimeout(() => {
+                copyIcon.textContent = "content_copy";
+              }, 3000);
+            }
+          </script>
         </div>
       </section>
     </main>

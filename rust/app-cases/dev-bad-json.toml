@@ -1,0 +1,5 @@
+bin.name = "mock-runner"
+args = ["dev", "bad.json"]
+status.code = 1
+fs.sandbox = true
+fs.base = "dev-bad-json.in"

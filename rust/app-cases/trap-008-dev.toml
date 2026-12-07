@@ -1,0 +1,5 @@
+bin.name = "mock-runner"
+args = ["dev", "missing-input.txt"]
+status.code = 1
+fs.sandbox = true
+fs.base = "trap-008-dev.in"

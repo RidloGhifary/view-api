@@ -1,3 +1,5 @@
+import { initThemeToggle } from "./theme.js";
+
 let requestLogs = [];
 let filteredLogs = [];
 let selectedLogId = null;
@@ -5,18 +7,24 @@ let apiPort = null;
 let activeRequestTab = "summary";
 let activeResponseTab = "summary";
 let filterText = "";
+let lastLogSignature = "";
+let knownLogIds = new Set();
+let hasLoadedLogsOnce = false;
 
 const refs = {
   requestsList: document.getElementById("requests-list"),
   detailPane: document.getElementById("detail-pane"),
   filterInput: document.getElementById("filter-input"),
   clearRequests: document.getElementById("clear-requests"),
+  themeToggle: document.getElementById("theme-toggle"),
   status: document.getElementById("status"),
 };
 
 init();
 
 async function init() {
+  initThemeToggle(refs.themeToggle);
+
   try {
     const portResponse = await fetch("/__api-port");
     const portData = await portResponse.json();
@@ -48,9 +56,28 @@ async function refreshLogs() {
   try {
     const response = await fetch("/__logs");
     const data = await response.json();
-    requestLogs = data.logs || [];
+    const nextLogs = data.logs || [];
+    const nextSignature = nextLogs.map((l) => l.id).join(",");
+    if (hasLoadedLogsOnce && nextSignature === lastLogSignature) {
+      return;
+    }
+
+    const newIds = new Set();
+    if (hasLoadedLogsOnce) {
+      for (const log of nextLogs) {
+        if (!knownLogIds.has(log.id)) {
+          newIds.add(log.id);
+        }
+      }
+    }
+
+    requestLogs = nextLogs;
+    lastLogSignature = nextSignature;
+    knownLogIds = new Set(nextLogs.map((l) => l.id));
+    hasLoadedLogsOnce = true;
+
     applyFilter();
-    renderList();
+    renderList(newIds);
     renderDetail();
   } catch (error) {
     console.error("Failed to fetch logs", error);
@@ -69,7 +96,7 @@ function applyFilter() {
   });
 }
 
-function renderList() {
+function renderList(newIds = new Set()) {
   if (filteredLogs.length === 0) {
     refs.requestsList.innerHTML = `
       <div class="empty-inspector" style="height: auto; padding: 20px;">
@@ -82,13 +109,14 @@ function renderList() {
   const html = filteredLogs
     .map((log) => {
       const isActive = log.id === selectedLogId;
+      const isNew = newIds.has(log.id);
       return `
-      <div class="request-item ${isActive ? "active" : ""}" onclick="selectLog('${log.id}')">
-        <div class="method method-${log.method.toLowerCase()}">${log.method}</div>
-        <div class="path">${log.path}</div>
+      <div class="request-item ${isActive ? "active" : ""} ${isNew ? "is-new-row" : ""}" onclick="selectLog('${escapeHtml(log.id)}')">
+        <div class="method method-${escapeHtml(log.method.toLowerCase())}">${escapeHtml(log.method)}</div>
+        <div class="path">${escapeHtml(log.path)}</div>
         <div class="meta">
-          <div class="status ${getStatusClass(log.statusCode)}">${log.statusCode} ${log.statusText || ""}</div>
-          <div class="duration">${log.responseTimeMs}ms</div>
+          <div class="status ${getStatusClass(log.statusCode)}">${escapeHtml(log.statusCode)} ${escapeHtml(log.statusText || "")}</div>
+          <div class="duration">${escapeHtml(log.responseTimeMs)}ms</div>
         </div>
       </div>
     `;
@@ -124,59 +152,61 @@ function renderDetail() {
       <div class="detail-meta">
         <span>${timeAgo}</span>
         <span>${log.responseTimeMs}ms</span>
-        <span>IP: ${log.clientIp}</span>
+        <span>IP: ${escapeHtml(log.clientIp)}</span>
       </div>
       <div class="detail-title-row">
         <div class="detail-title">
-          <span class="method method-${log.method.toLowerCase()}">${log.method}</span>
-          <span>${log.path}</span>
+          <span class="method method-${escapeHtml(log.method.toLowerCase())}">${escapeHtml(log.method)}</span>
+          <span>${escapeHtml(log.path)}</span>
         </div>
-        <button class="primary-button" onclick="replayRequest('${log.id}')">Replay</button>
+        <button type="button" class="primary-button" onclick="replayRequest('${escapeHtml(log.id)}')">Replay</button>
       </div>
     </div>
 
     <div class="detail-scroll">
-      <div class="section-tabs">
-        <div class="section-tab ${activeRequestTab === "summary" ? "active" : ""}" onclick="setTab('request', 'summary')">Summary</div>
-        <div class="section-tab ${activeRequestTab === "headers" ? "active" : ""}" onclick="setTab('request', 'headers')">Headers</div>
-        <div class="section-tab ${activeRequestTab === "raw" ? "active" : ""}" onclick="setTab('request', 'raw')">Raw</div>
-        <div class="section-tab ${activeRequestTab === "binary" ? "active" : ""}" onclick="setTab('request', 'binary')">Binary</div>
-      </div>
+      <div class="inspector-card">
+        <div class="section-tabs">
+          <button type="button" class="section-tab ${activeRequestTab === "summary" ? "active" : ""}" onclick="setTab('request', 'summary')">Summary</button>
+          <button type="button" class="section-tab ${activeRequestTab === "headers" ? "active" : ""}" onclick="setTab('request', 'headers')">Headers</button>
+          <button type="button" class="section-tab ${activeRequestTab === "raw" ? "active" : ""}" onclick="setTab('request', 'raw')">Raw</button>
+          <button type="button" class="section-tab ${activeRequestTab === "binary" ? "active" : ""}" onclick="setTab('request', 'binary')">Binary</button>
+        </div>
 
-      <div class="tab-content ${activeRequestTab === "summary" ? "active" : ""}">
-        <div class="data-grid">
-          <div class="data-label">Method</div><div class="data-value">${log.method}</div>
-          <div class="data-label">Path</div><div class="data-value">${log.path}</div>
-          <div class="data-label">Query</div><div class="data-value">${JSON.stringify(log.query)}</div>
-          <div class="data-label">Params</div><div class="data-value">${JSON.stringify(log.params)}</div>
+        <div class="tab-content ${activeRequestTab === "summary" ? "active" : ""}">
+          <div class="data-grid">
+            <div class="data-label">Method</div><div class="data-value">${escapeHtml(log.method)}</div>
+            <div class="data-label">Path</div><div class="data-value">${escapeHtml(log.path)}</div>
+            <div class="data-label">Query</div><div class="data-value">${escapeHtml(JSON.stringify(log.query))}</div>
+            <div class="data-label">Params</div><div class="data-value">${escapeHtml(JSON.stringify(log.params))}</div>
+          </div>
+        </div>
+        <div class="tab-content ${activeRequestTab === "headers" ? "active" : ""}">
+          <div class="data-grid">
+            ${renderHeaders(log.requestHeaders)}
+          </div>
+        </div>
+        <div class="tab-content ${activeRequestTab === "raw" ? "active" : ""}">
+          <pre class="code-block">${escapeHtml(JSON.stringify(log.requestBody, null, 2) || "(empty)")}</pre>
+        </div>
+        <div class="tab-content ${activeRequestTab === "binary" ? "active" : ""}">
+          <p class="muted">Binary preview is not available yet</p>
         </div>
       </div>
-      <div class="tab-content ${activeRequestTab === "headers" ? "active" : ""}">
-        <div class="data-grid">
-          ${renderHeaders(log.requestHeaders)}
-        </div>
-      </div>
-      <div class="tab-content ${activeRequestTab === "raw" ? "active" : ""}">
-        <pre class="code-block">${JSON.stringify(log.requestBody, null, 2) || "(empty)"}</pre>
-      </div>
-      <div class="tab-content ${activeRequestTab === "binary" ? "active" : ""}">
-        <p class="muted">Binary preview is not available yet</p>
-      </div>
 
-      <div class="response-section">
+      <div class="inspector-card response-section">
         <div class="response-header">
-          <div class="response-status ${getStatusClass(log.statusCode)}">${log.statusCode} ${log.statusText || ""}</div>
+          <div class="response-status ${getStatusClass(log.statusCode)}">${escapeHtml(log.statusCode)} ${escapeHtml(log.statusText || "")}</div>
         </div>
 
         <div class="section-tabs">
-          <div class="section-tab ${activeResponseTab === "summary" ? "active" : ""}" onclick="setTab('response', 'summary')">Summary</div>
-          <div class="section-tab ${activeResponseTab === "headers" ? "active" : ""}" onclick="setTab('response', 'headers')">Headers</div>
-          <div class="section-tab ${activeResponseTab === "raw" ? "active" : ""}" onclick="setTab('response', 'raw')">Raw</div>
-          <div class="section-tab ${activeResponseTab === "binary" ? "active" : ""}" onclick="setTab('response', 'binary')">Binary</div>
+          <button type="button" class="section-tab ${activeResponseTab === "summary" ? "active" : ""}" onclick="setTab('response', 'summary')">Summary</button>
+          <button type="button" class="section-tab ${activeResponseTab === "headers" ? "active" : ""}" onclick="setTab('response', 'headers')">Headers</button>
+          <button type="button" class="section-tab ${activeResponseTab === "raw" ? "active" : ""}" onclick="setTab('response', 'raw')">Raw</button>
+          <button type="button" class="section-tab ${activeResponseTab === "binary" ? "active" : ""}" onclick="setTab('response', 'binary')">Binary</button>
         </div>
 
         <div class="tab-content ${activeResponseTab === "summary" ? "active" : ""}">
-           <pre class="code-block">${typeof log.responseBody === "object" ? JSON.stringify(log.responseBody, null, 2) : log.responseBody}</pre>
+           <pre class="code-block">${escapeHtml(typeof log.responseBody === "object" ? JSON.stringify(log.responseBody, null, 2) : log.responseBody)}</pre>
         </div>
         <div class="tab-content ${activeResponseTab === "headers" ? "active" : ""}">
           <div class="data-grid">
@@ -184,7 +214,7 @@ function renderDetail() {
           </div>
         </div>
         <div class="tab-content ${activeResponseTab === "raw" ? "active" : ""}">
-          <pre class="code-block">${typeof log.responseBody === "object" ? JSON.stringify(log.responseBody, null, 2) : log.responseBody}</pre>
+          <pre class="code-block">${escapeHtml(typeof log.responseBody === "object" ? JSON.stringify(log.responseBody, null, 2) : log.responseBody)}</pre>
         </div>
         <div class="tab-content ${activeResponseTab === "binary" ? "active" : ""}">
           <p class="muted">Binary preview is not available yet</p>
@@ -204,10 +234,19 @@ function renderHeaders(headers) {
   if (!headers) return "No headers";
   return Object.entries(headers)
     .map(([key, value]) => `
-      <div class="data-label">${key}</div>
-      <div class="data-value">${value}</div>
+      <div class="data-label">${escapeHtml(key)}</div>
+      <div class="data-value">${escapeHtml(value)}</div>
     `)
     .join("");
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 async function clearLogs() {
@@ -216,6 +255,8 @@ async function clearLogs() {
     await fetch("/__logs", { method: "DELETE" });
     requestLogs = [];
     selectedLogId = null;
+    lastLogSignature = "";
+    knownLogIds.clear();
     applyFilter();
     renderList();
     renderDetail();
@@ -271,8 +312,11 @@ function formatTimeAgo(timestamp) {
 }
 
 function showStatus(message, isError = false) {
-  refs.status.textContent = message;
-  refs.status.className = `status-toast ${isError ? "error" : "ok"} visible`;
+  const symbol = isError ? "✗" : "✓";
+  refs.status.textContent = message.endsWith(symbol) ? message : `${message} ${symbol}`;
+  refs.status.className = `status-toast ${isError ? "error" : "ok"}`;
+  void refs.status.offsetWidth;
+  refs.status.classList.add("visible");
   setTimeout(() => {
     refs.status.classList.remove("visible");
   }, 3000);
