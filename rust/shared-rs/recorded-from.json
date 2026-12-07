@@ -1,0 +1,39 @@
+{
+  "unit": "src/shared/",
+  "files": 3,
+  "fingerprint": "0589cdc4244d05dd",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true
+  },
+  "cases": 14,
+  "cases_hash": "23366c05efafe831",
+  "coverage": {
+    "lines": 96,
+    "reached": 83,
+    "files": [
+      {
+        "file": "src/shared/config.js",
+        "lines": 17,
+        "reached": 8,
+        "missed": "7-10, 12-14, 16, 22"
+      },
+      {
+        "file": "src/shared/defaultConfig.js",
+        "lines": 53,
+        "reached": 53,
+        "missed": ""
+      },
+      {
+        "file": "src/shared/requestLogs.js",
+        "lines": 26,
+        "reached": 22,
+        "missed": "16-17, 25, 35"
+      }
+    ]
+  },
+  "generated": 14,
+  "dropped": 0,
+  "inapplicable": 0
+}

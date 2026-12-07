@@ -1,0 +1,4 @@
+bin.name = "mock-runner"
+args = ["start"]
+status.code = 1
+fs.sandbox = true

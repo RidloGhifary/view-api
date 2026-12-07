@@ -1,0 +1,14 @@
+{"fn":"getConfig","args":[],"ok":{},"post":true}
+{"fn":"addRequestLog","args":[true],"ok":{"id":"req_1","timestamp":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"addRequestLog","args":[[]],"ok":{"id":"req_2","timestamp":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"addRequestLog","args":[{"a":{"b":"c"}}],"ok":{"id":"req_3","timestamp":"2023-11-14T22:13:20.000Z","a":{"b":"c"}},"post":true}
+{"fn":"addRequestLog","args":[["a",1]],"ok":{"0":"a","1":1,"id":"req_4","timestamp":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"addRequestLog","args":[{"a":"b"}],"ok":{"id":"req_5","timestamp":"2023-11-14T22:13:20.000Z","a":"b"},"post":true}
+{"fn":"addRequestLog","args":[{}],"ok":{"id":"req_6","timestamp":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"addRequestLog","args":[null],"ok":{"id":"req_7","timestamp":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"addRequestLog","args":["x"],"ok":{"0":"x","id":"req_8","timestamp":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"addRequestLog","args":[0],"ok":{"id":"req_9","timestamp":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"addRequestLog","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":{"2":4,"10":3,"id":"req_10","timestamp":"2023-11-14T22:13:20.000Z","zebra":1,"apple":2,"é":5,"Apple":6},"post":true}
+{"fn":"addRequestLog","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":{"id":"req_11","timestamp":"2023-11-14T22:13:20.000Z","n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},"post":true}
+{"fn":"addRequestLog","args":[[3,1,2]],"ok":{"0":3,"1":1,"2":2,"id":"req_12","timestamp":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"getRequestLogs","args":[],"ok":[{"0":3,"1":1,"2":2,"id":"req_12","timestamp":"2023-11-14T22:13:20.000Z"},{"id":"req_11","timestamp":"2023-11-14T22:13:20.000Z","n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},{"2":4,"10":3,"id":"req_10","timestamp":"2023-11-14T22:13:20.000Z","zebra":1,"apple":2,"é":5,"Apple":6},{"id":"req_9","timestamp":"2023-11-14T22:13:20.000Z"},{"0":"x","id":"req_8","timestamp":"2023-11-14T22:13:20.000Z"},{"id":"req_7","timestamp":"2023-11-14T22:13:20.000Z"},{"id":"req_6","timestamp":"2023-11-14T22:13:20.000Z"},{"id":"req_5","timestamp":"2023-11-14T22:13:20.000Z","a":"b"},{"0":"a","1":1,"id":"req_4","timestamp":"2023-11-14T22:13:20.000Z"},{"id":"req_3","timestamp":"2023-11-14T22:13:20.000Z","a":{"b":"c"}},{"id":"req_2","timestamp":"2023-11-14T22:13:20.000Z"},{"id":"req_1","timestamp":"2023-11-14T22:13:20.000Z"}],"post":true}

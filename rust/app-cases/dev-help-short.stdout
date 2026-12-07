@@ -1,0 +1,8 @@
+Usage: view-api dev [options] [configPath]
+
+Start mock API with live editor UI
+
+Options:
+  --api-port <port>  API port (default: 8723)
+  --ui-port <port>   Editor UI port (default: 8724)
+  -h, --help         display help for command

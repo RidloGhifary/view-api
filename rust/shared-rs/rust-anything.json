@@ -1,0 +1,73 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/shared/",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "shared-rs",
+  "exports": [
+    {
+      "name": "getConfig",
+      "file": "src/shared/config.js",
+      "line": 19,
+      "params": [],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "addRequestLog",
+      "file": "src/shared/requestLogs.js",
+      "line": 6,
+      "params": [
+        {
+          "name": "entry",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getRequestLogs",
+      "file": "src/shared/requestLogs.js",
+      "line": 22,
+      "params": [],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "loadConfig",
+      "file": "src/shared/config.js",
+      "line": 6,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    },
+    {
+      "name": "setConfig",
+      "file": "src/shared/config.js",
+      "line": 21,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    },
+    {
+      "name": "clearRequestLogs",
+      "file": "src/shared/requestLogs.js",
+      "line": 24,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    }
+  ],
+  "messages": true,
+  "end_state": "scaffold"
+}

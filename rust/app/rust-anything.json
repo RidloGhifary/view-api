@@ -1,0 +1,29 @@
+{
+  "schema": "rust-anything/front-door@1",
+  "name": "mock-runner",
+  "commands": [
+    "dev",
+    "help"
+  ],
+  "units": [
+    {
+      "name": "shared",
+      "crate": "shared-rs",
+      "path": "../shared-rs",
+      "commands": [
+        "mock-runner",
+        "help"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_SHARED"
+    },
+    {
+      "name": "api",
+      "crate": "api-rs",
+      "path": "../api-rs",
+      "commands": [
+        "dev"
+      ],
+      "switch": "RUST_ANYTHING_UNIT_API"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "unit": "src/api/",
+  "files": 6,
+  "fingerprint": "ff737f527d7af5b8",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true
+  },
+  "cases": 352,
+  "cases_hash": "4823c3200fde2c98",
+  "coverage": {
+    "lines": 374,
+    "reached": 205,
+    "files": [
+      {
+        "file": "src/api/handler.js",
+        "lines": 272,
+        "reached": 128,
+        "missed": "8-9, 11-21, 23-25, 27-29, 31-38, 40, 42-51, 53-59, 61-62, 64-71, 73-78, 148, 150, 152-155, 159-180, 184-194, 267, 269, 273-281, 283-285, 287-294, 296, 302, 304-305, 307-309, 311-315, 319-323, 327, 329-331, 333"
+      },
+      {
+        "file": "src/api/random.js",
+        "lines": 6,
+        "reached": 6,
+        "missed": ""
+      },
+      {
+        "file": "src/shared/config.js",
+        "lines": 17,
+        "reached": 8,
+        "missed": "7-10, 12-14, 16, 22"
+      },
+      {
+        "file": "src/shared/defaultConfig.js",
+        "lines": 53,
+        "reached": 53,
+        "missed": ""
+      },
+      {
+        "file": "src/shared/requestLogs.js",
+        "lines": 26,
+        "reached": 10,
+        "missed": "7-11, 13, 15-17, 19, 25, 29, 31-33, 35"
+      }
+    ]
+  },
+  "generated": 352,
+  "dropped": 0,
+  "inapplicable": 0
+}
